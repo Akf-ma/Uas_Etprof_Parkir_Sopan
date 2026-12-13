@@ -92,6 +92,12 @@ class MockBike {
   int x;
   int y;
   bool vertical;
+
+  /// Baris tujuan saat motor masih berjalan dari gerbang bawah.
+  /// Null berarti motor sudah sampai di tempat parkir.
+  int? driveToY;
+
+  bool get driving => driveToY != null;
 }
 
 MockBike _bike(int i, int x, int y, {bool vertical = true}) {

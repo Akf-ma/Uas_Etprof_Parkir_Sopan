@@ -11,11 +11,12 @@ teks yang bisa diedit** (bukan gambar mati).
 | `01-menu.svg` | Menu utama | 390 × 844 |
 | `02-cara-main.svg` | Cara main (5 aturan + legenda warna) | 390 × 844 |
 | `03-pilih-hari.svg` | Pilih hari (3 tingkat) | 390 × 844 |
+| `08-level-spesial.svg` | Level spesial: denah kampus Fasilkom TI USU, jalur hijau (masuk) & merah (keluar) | 390 × 844 |
 | `04-bermain.svg` | Bermain (HUD, meter warga, lapangan, pad) | 390 × 844 |
 | `05-hasil-menang.svg` | Hasil menang (3 bintang) | 390 × 844 |
 | `06-hasil-kalah.svg` | Hasil kalah (warga marah) | 390 × 844 |
 | `07-alur-aplikasi.svg` | Peta alur aplikasi | 390 × 844 |
-| `semua-layar.svg` | Semua layar berjajar + judul | 3210 × 1010 |
+| `semua-layar.svg` | Semua layar berjajar + judul | 3660 × 1010 |
 
 ## Cara impor ke Figma
 
@@ -57,8 +58,9 @@ Kalau teks tampil dengan font lain:
   fitur **Prototype** (mis. tombol MULAI → frame Pilih Hari).
 - Teks sudah terpotong per baris (satu layer per baris) supaya posisinya sama
   dengan Flutter; menggabungkannya jadi satu paragraf harus manual.
-- Lapangan parkir tersusun dari ratusan kotak kecil (pixel-art) yang dikelompokkan
+- Lapangan parkir dan peta kampus tersusun dari ratusan kotak kecil (pixel-art)
   dalam satu grup — jangan di-ungroup kecuali memang mau mengedit per pixel.
+  Jalur hijau/merah di peta memakai `<path>`, jadi masih bisa diubah titiknya.
 - Titik-titik latar memakai pola SVG; kalau Figma tidak membacanya, latar tetap
   berwarna `#1B1C2B` tanpa titik.
 

@@ -7,6 +7,7 @@ import 'day_select_screen.dart';
 import 'game_screen.dart';
 import 'how_to_play_screen.dart';
 import 'result_screen.dart';
+import 'special_level_screen.dart';
 
 /// Peta alur aplikasi; tiap kartu membuka mockup layarnya.
 class FlowScreen extends StatelessWidget {
@@ -65,6 +66,15 @@ class FlowScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const _Arrow(),
+          _Node(
+            number: '3b',
+            title: 'Level spesial',
+            subtitle: 'Kampus Fasilkom TI USU \u00B7 jalur masuk & keluar',
+            tag: 'AKTIF',
+            tagColor: AppColors.good,
+            onTap: () => _push(context, const SpecialLevelScreen()),
           ),
           const _Arrow(label: 'MULAI / MAIN'),
           _Node(
@@ -132,8 +142,9 @@ class FlowScreen extends StatelessWidget {
             shadowOffset: Offset.zero,
             borderWidth: 2,
             child: Text(
-              'Versi final: hari berjalan otomatis setelah hari selesai. '
-              'Layar Pilih Hari hanya ada di mockup untuk mencoba tiap tingkat.',
+              'Motor datang otomatis dan tiap level punya batas waktu. '
+              'Level spesial memakai peta kampus sungguhan: jalur hijau masuk, '
+              'jalur merah keluar.',
               style: pixelText(size: 12.5, height: 1.4, color: AppColors.muted),
             ),
           ),

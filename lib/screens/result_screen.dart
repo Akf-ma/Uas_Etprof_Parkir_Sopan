@@ -13,12 +13,26 @@ class ResultScreen extends StatelessWidget {
     required this.dayIndex,
     required this.mood,
     required this.fixed,
+    this.title,
+    this.subtitle,
+    this.hint,
+    this.primaryLabel,
+    this.onPrimary,
+    this.stats,
   });
 
   final bool win;
   final int dayIndex;
   final int mood;
   final int fixed;
+
+  /// Judul khusus (mis. level spesial). Default: menang/kalah hari biasa.
+  final String? title;
+  final String? subtitle;
+  final String? hint;
+  final String? primaryLabel;
+  final void Function(BuildContext context)? onPrimary;
+  final List<List<String>>? stats;
 
   int get _stars {
     if (!win) return 0;
@@ -28,13 +42,27 @@ class ResultScreen extends StatelessWidget {
   }
 
   String get _primaryLabel {
+    if (primaryLabel != null) return primaryLabel!;
     if (!win) return 'COBA LAGI';
     return dayIndex < kDays.length - 1
         ? 'LANJUT HARI ${dayIndex + 2}'
         : 'MAIN LAGI DARI AWAL';
   }
 
+  List<List<String>> get _stats {
+    if (stats != null) return stats!;
+    return <List<String>>[
+      <String>['Kepuasan warga', '$mood%'],
+      <String>['Motor dirapikan', '$fixed'],
+      <String>['Hari', '${dayIndex + 1} / ${kDays.length}'],
+    ];
+  }
+
   void _primary(BuildContext context) {
+    if (onPrimary != null) {
+      onPrimary!(context);
+      return;
+    }
     if (!win) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -96,7 +124,7 @@ class ResultScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          win ? 'PARKIRAN RAPI!' : 'WARGA MARAH',
+                          title ?? (win ? 'PARKIRAN RAPI!' : 'WARGA MARAH'),
                           textAlign: TextAlign.center,
                           style: pixelText(
                             size: 25,
@@ -107,17 +135,19 @@ class ResultScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          win
-                              ? 'Kepuasan warga $mood%.'
-                              : 'Parkiran terlalu lama berantakan.',
+                          subtitle ??
+                              (win
+                                  ? 'Kepuasan warga $mood%.'
+                                  : 'Parkiran terlalu lama berantakan.'),
                           textAlign: TextAlign.center,
                           style: pixelText(size: 14.5, height: 1.35),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          win
-                              ? 'Rapi-rapi begini yang bikin warga senang.'
-                              : 'Rapikan motor bertanda ! secepatnya.',
+                          hint ??
+                              (win
+                                  ? 'Rapi-rapi begini yang bikin warga senang.'
+                                  : 'Rapikan motor bertanda ! secepatnya.'),
                           textAlign: TextAlign.center,
                           style: pixelText(
                             size: 13,
@@ -133,14 +163,10 @@ class ResultScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(10),
                           child: Column(
                             children: <Widget>[
-                              _statRow('Kepuasan warga', '$mood%'),
-                              const SizedBox(height: 6),
-                              _statRow('Motor dirapikan', '$fixed'),
-                              const SizedBox(height: 6),
-                              _statRow(
-                                'Hari',
-                                '${dayIndex + 1} / ${kDays.length}',
-                              ),
+                              for (int i = 0; i < _stats.length; i++) ...<Widget>[
+                                if (i > 0) const SizedBox(height: 6),
+                                _statRow(_stats[i][0], _stats[i][1]),
+                              ],
                             ],
                           ),
                         ),
