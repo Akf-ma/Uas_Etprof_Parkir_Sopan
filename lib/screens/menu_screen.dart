@@ -8,6 +8,7 @@ import '../widgets/pixel_ui.dart';
 import 'day_select_screen.dart';
 import 'flow_screen.dart';
 import 'how_to_play_screen.dart';
+import 'special_level_screen.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -134,6 +135,12 @@ class MenuScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           PixelButton(
+            label: 'LEVEL SPESIAL',
+            height: 50,
+            onPressed: () => _open(context, const SpecialLevelScreen()),
+          ),
+          const SizedBox(height: 10),
+          PixelButton(
             label: 'CARA MAIN',
             height: 50,
             onPressed: () => _open(context, const HowToPlayScreen()),
@@ -146,7 +153,7 @@ class MenuScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Mockup Flutter \u00B7 belum ada logika permainan',
+            'Demo Flutter \u00B7 motor datang otomatis \u00B7 level spesial Fasilkom',
             textAlign: TextAlign.center,
             style: pixelText(size: 11.5, color: AppColors.muted),
           ),

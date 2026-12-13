@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/campus_level.dart';
 import '../theme.dart';
 import '../widgets/pixel_ui.dart';
 
@@ -21,11 +22,15 @@ class HowToPlayScreen extends StatelessWidget {
     ],
     <String>[
       'Jaga kepuasan warga',
-      'Meter di atas lapangan turun selama masih ada motor berantakan. Kalau habis, hari gagal.',
+      'Motor datang sendiri tiap beberapa detik dan ada batas waktunya. Meter di atas lapangan turun selama masih ada motor berantakan. Kalau habis, hari gagal.',
     ],
     <String>[
       'Kotak hijau berarti rapi',
       'Motor di dalam kotak parkir dan tidak menutup pintu, trotoar, atau jalur keluar.',
+    ],
+    <String>[
+      'Jalur masuk dan jalur keluar',
+      'Di level spesial Fasilkom TI USU, jalur hijau untuk masuk dan jalur merah untuk keluar. Sebagian motor lewat jalur yang salah. Ketuk motornya supaya putar balik.',
     ],
   ];
 
@@ -52,6 +57,8 @@ class HowToPlayScreen extends StatelessWidget {
                 const _Swatch(color: AppColors.good, label: 'rapi'),
                 const SizedBox(width: 18),
                 const _Swatch(color: AppColors.bad, label: 'berantakan'),
+                const SizedBox(width: 18),
+                const _Swatch(color: kLaneIn, label: 'masuk'),
               ],
             ),
           ),

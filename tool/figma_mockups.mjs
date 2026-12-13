@@ -368,6 +368,8 @@ function buildMenu() {
   y += cardH + 22;
   button(P, X0, y, CW - 3, 58, 'MULAI', { primary: true, size: 22 });
   y += 58 + 10;
+  button(P, X0, y, CW - 3, 50, 'LEVEL SPESIAL', { size: 16 });
+  y += 50 + 10;
   button(P, X0, y, CW - 3, 50, 'CARA MAIN', { size: 16 });
   y += 50 + 10;
   button(P, X0, y, CW - 3, 50, 'ALUR APLIKASI', { size: 16 });
@@ -733,6 +735,298 @@ function buildFlow() {
 }
 
 /* ------------------------------------------------------------------ */
+/* peta kampus Fasilkom TI USU (port dari campus_map_canvas.dart)      */
+/* ------------------------------------------------------------------ */
+
+const CAMPUS_W = 288;
+const CAMPUS_H = 208;
+const CAMPUS_ENTRY = [
+  [110, 46],
+  [118, 46],
+  [118, 76],
+  [200, 76],
+  [200, 104],
+  [222, 104],
+];
+const CAMPUS_EXIT = [
+  [222, 104],
+  [204, 96],
+  [204, 42],
+  [100, 42],
+];
+const CAMPUS_SLOTS = [
+  [212, 124],
+  [236, 124],
+  [212, 140],
+  [236, 140],
+];
+const CAMPUS_BLD = [
+  [8, 44, 56, 30, 'TEN COFFEE'],
+  [128, 50, 68, 22, 'FASILKOM'],
+  [210, 46, 38, 26, 'PENDOPO'],
+  [24, 122, 64, 30, 'MAGISTER'],
+  [100, 112, 88, 34, 'DIREKTORAT'],
+  [150, 158, 46, 22, 'S3'],
+  [52, 166, 44, 18, 'USU PRESS'],
+];
+
+function laneLen(pts) {
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  }
+  return total;
+}
+
+function lanePoint(pts, d) {
+  let left = d;
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1];
+    const [bx, by] = pts[i];
+    const len = Math.hypot(bx - ax, by - ay);
+    if (left <= len || i === pts.length - 1) {
+      const t = len === 0 ? 0 : Math.min(1, Math.max(0, left / len));
+      return [ax + (bx - ax) * t, ay + (by - ay) * t, Math.atan2(by - ay, bx - ax)];
+    }
+    left -= len;
+  }
+  const last = pts[pts.length - 1];
+  return [last[0], last[1], 0];
+}
+
+function campusBikeSVG(px, py, deg, color) {
+  const parts = [
+    ['rgba(0,0,0,0.33)', -4, -5, 9, 13],
+    ['#15161E', -3, -8, 6, 3],
+    ['#15161E', -3, 5, 6, 3],
+    ['#2A2C38', -4, -6, 8, 12],
+    [color, -3, -4, 6, 6],
+    ['rgba(255,255,255,0.4)', -3, -4, 1, 5],
+    ['#FFE9A8', -1, -7, 3, 2],
+    ['#E33333', -1, 7, 2, 2],
+  ]
+    .map(([fill, x, y, w, h]) => rect(x, y, w, h, fill))
+    .join('');
+  return `<g transform="translate(${n(px)},${n(py)}) rotate(${n((deg * 180) / Math.PI + 90)})">${parts}</g>`;
+}
+
+function laneSVG(pts, color, arrows) {
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)},${n(y)}`).join(' ');
+  let out = `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="0.92" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (arrows) {
+    const total = laneLen(pts);
+    for (let d2 = 12; d2 < total - 8; d2 += 26) {
+      const [px, py, a] = lanePoint(pts, d2);
+      out += `<path d="M3,0 L-3,-3.2 L-3,3.2 Z" fill="#F4F1DE" transform="translate(${n(px)},${n(py)}) rotate(${n((a * 180) / Math.PI)})"/>`;
+    }
+  }
+  return out;
+}
+
+/** Gambar denah kampus 288x208 diskalakan ke lebar w. */
+function campusSVG(x, y, w) {
+  const s = w / CAMPUS_W;
+  const o = [];
+  const R = (fill, rx, ry, rw, rh) => o.push(rect(rx, ry, rw, rh, fill));
+
+  R('#C6CDD8', 0, 0, 288, 208);
+  R('#6E9160', 0, 78, 12, 44);
+  R('#6E9160', 0, 158, 288, 50);
+  R('#7DA36C', 0, 158, 288, 3);
+  R('#6E9160', 66, 80, 12, 30);
+
+  for (const [tx, ty] of [
+    [6, 88],
+    [6, 112],
+    [20, 168],
+    [24, 196],
+    [120, 180],
+    [208, 186],
+    [250, 170],
+    [232, 190],
+  ]) {
+    R('#3D5A38', tx - 5, ty + 1, 10, 4);
+    R('#4E7443', tx - 4, ty - 4, 8, 8);
+    R('#63915A', tx - 3, ty - 5, 6, 5);
+  }
+
+  R('#D8DDE6', 64, 76, 190, 90);
+
+  // jalan
+  R('#8C96A7', 0, 8, 288, 26);
+  R('#A9B3C2', 0, 8, 288, 2);
+  R('#A9B3C2', 0, 32, 288, 2);
+  for (let mx = 6; mx < 284; mx += 16) R('#E9EDF4', mx, 20, 8, 2);
+  R('#8C96A7', 256, 0, 32, 208);
+  R('#A9B3C2', 256, 0, 2, 208);
+  for (let my = 6; my < 200; my += 16) R('#E9EDF4', 271, my, 2, 8);
+
+  // lapangan
+  R('#8FA86C', 78, 82, 70, 12);
+  R('#7C9A60', 78, 94, 70, 12);
+  R('#E9EDF4', 82, 84, 62, 1);
+  R('#E9EDF4', 82, 103, 62, 1);
+  R('#E9EDF4', 112, 84, 1, 20);
+
+  // parkir belakang
+  R('#7B8596', 196, 108, 52, 44);
+  R('#9AA5B6', 196, 108, 52, 1);
+  for (const [sx, sy] of CAMPUS_SLOTS) {
+    R('#E9EDF4', sx - 10, sy - 8, 1, 18);
+    R('#E9EDF4', sx + 9, sy - 8, 1, 18);
+    R('#E9EDF4', sx - 10, sy + 9, 20, 1);
+  }
+
+  // gedung
+  for (const [bx, by, bw, bh] of CAMPUS_BLD) {
+    R('rgba(0,0,0,0.2)', bx + 2, by + 2, bw, bh);
+    R('#E7EBF2', bx, by, bw, bh);
+    R('#8F99A9', bx, by, bw, 1);
+    R('#8F99A9', bx, by + bh - 1, bw, 1);
+    R('#8F99A9', bx, by, 1, bh);
+    R('#8F99A9', bx + bw - 1, by, 1, bh);
+    R('#D3D9E4', bx + 3, by + 3, bw - 6, bh - 6);
+    for (let wx = bx + 6; wx < bx + bw - 7; wx += 8) {
+      for (let wy = by + 7; wy < by + bh - 6; wy += 9) {
+        R('#9BA6B6', wx, wy, 3, 3);
+      }
+    }
+  }
+
+  // dua jalur
+  o.push(laneSVG(CAMPUS_ENTRY, '#2FBF57', true));
+  o.push(laneSVG(CAMPUS_EXIT, '#E8483F', true));
+
+  // palang gerbang
+  R('#52D273', 108, 34, 8, 3);
+  R('#FF5A4F', 96, 34, 8, 3);
+
+  // label
+  o.push(text(112, 21 + 5, 'JL. ALUMNI', { size: 7, weight: 700, color: '#37404F' }));
+  o.push(
+    `<g transform="translate(278,96) rotate(90)">${text(0, 5, 'JL. UNIVERSITAS', { size: 6.5, weight: 700, color: '#37404F' })}</g>`,
+  );
+  o.push(text(62, 34 + 4, 'KELUAR', { size: 6, weight: 700, color: '#E8483F' }));
+  o.push(text(68, 46 + 4, 'MASUK', { size: 6, weight: 700, color: '#2FBF57' }));
+  o.push(text(238, 108 + 5, 'P', { size: 7, weight: 700, color: '#E9EDF4' }));
+  o.push(text(88, 90 + 4, 'LAPANGAN', { size: 5.6, weight: 700, color: '#2F4030' }));
+  for (const [bx, by, bw, bh, label] of CAMPUS_BLD) {
+    if (bw < 40) continue;
+    o.push(text(bx + 5, by + bh - 5, label, { size: 5.4, weight: 700, color: '#5C6573' }));
+  }
+
+  // motor terparkir
+  o.push(campusBikeSVG(CAMPUS_SLOTS[0][0], CAMPUS_SLOTS[0][1], -Math.PI / 2, '#3F8FE8'));
+  o.push(campusBikeSVG(CAMPUS_SLOTS[3][0], CAMPUS_SLOTS[3][1], -Math.PI / 2, '#B96AD9'));
+
+  // motor masuk (hijau), motor salah jalur (merah), motor keluar (merah)
+  const onEntry = lanePoint(CAMPUS_ENTRY, 46);
+  o.push(campusBikeSVG(onEntry[0], onEntry[1], onEntry[2], '#E8483F'));
+  o.push(campusBikeSVG(onEntry[0] - 5, onEntry[1] - 17, 0, '#FF5A4F'));
+  R('#000000', onEntry[0] - 6, onEntry[1] - 23, 10, 10);
+  R('#FF5A4F', onEntry[0] - 5, onEntry[1] - 22, 8, 8);
+  R('#FFFFFF', onEntry[0] - 2, onEntry[1] - 20, 2, 3);
+  R('#FFFFFF', onEntry[0] - 2, onEntry[1] - 16, 2, 1.5);
+  const onExit = lanePoint(CAMPUS_EXIT, 34);
+  o.push(campusBikeSVG(onExit[0], onExit[1], onExit[2], '#52B45A'));
+
+  return `<g transform="translate(${n(x)},${n(y)}) scale(${n(s)})" shape-rendering="crispEdges">${o.join('')}</g>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* layar 8: level spesial                                              */
+/* ------------------------------------------------------------------ */
+
+function buildSpecial() {
+  const P = [];
+
+  // HUD
+  button(P, X0, 10, 42, 38, '◀', { size: 13 });
+  chip(P, X0 + 48, 17, 'SPESIAL', { color: C.accent, textColor: C.ink, size: 11 });
+  const soundW = twidth('♪', 12, 600) + 14 + 4;
+  chip(P, X1 - soundW, 18, '♪', { size: 12, textColor: C.accent, padH: 7, padV: 3 });
+  P.push(text(X1 - soundW - 6, 18 + 17 * 0.5 + 11 * 0.36, 'SISA 0:52', { size: 11, anchor: 'end' }));
+
+  // meter + hitungan
+  P.push(rect(X0, 56, CW - 112, 12, C.black));
+  P.push(rect(X0 + 2, 58, CW - 116, 8, C.good));
+  P.push(text(X1 - 54, 60 + 11.5 * 0.36, '2/14', { size: 11.5, color: C.muted, anchor: 'end' }));
+  P.push(text(X1, 60 + 11.5 * 0.36, 'BALIK 1', { size: 11.5, color: C.accent, anchor: 'end' }));
+
+  // pesan
+  P.push(text(W / 2, 76 + 23 + 13.5 * 0.36, 'Salah jalur pak! Putar balik, masuk lewat jalur hijau.', {
+    size: 13.5,
+    anchor: 'middle',
+  }));
+
+  // peta
+  const mapW = CW - 6;
+  const mapH = (mapW * CAMPUS_H) / CAMPUS_W;
+  const frameY = 130;
+  const frameH = mapH + 6;
+  P.push(rect(X0 + 4, frameY + 4, CW, frameH, C.black));
+  P.push(rect(X0, frameY, CW, frameH, C.black));
+  P.push(campusSVG(X0 + 3, frameY + 3, mapW));
+
+  // papan angka
+  let y = frameY + frameH + 12;
+  const boxW = (CW - 16) / 3;
+  const boxes = [
+    ['1', 'DIPUTAR BALIK', C.good],
+    ['0', 'LOLOS SALAH', C.bad],
+    ['2/14', 'MOTOR', C.accent],
+  ];
+  boxes.forEach(([value, label, color], i) => {
+    const bx = X0 + i * (boxW + 8);
+    P.push(rect(bx, y, boxW - 4, 58, C.black));
+    P.push(rect(bx + 2, y + 2, boxW - 8, 54, C.bg));
+    P.push(text(bx + (boxW - 4) / 2, y + 2 + 6 + 19 * 0.78, value, {
+      size: 19,
+      weight: 700,
+      color,
+      anchor: 'middle',
+    }));
+    P.push(text(bx + (boxW - 4) / 2, y + 2 + 6 + 22 + 9 * 0.78, label, {
+      size: 9,
+      color: C.muted,
+      anchor: 'middle',
+    }));
+  });
+  y += 58 + 10;
+
+  // petunjuk
+  const hintH = 2 * 3 + 9 * 2 + 3 * (11.5 * 1.3) + 6;
+  const hint = frame(P, X0, y, CW, hintH, { pad: 9, fill: C.bg, shadow: 0, bw: 2 });
+  P.push(text(hint.x, hint.y + 11.5 * 0.78, 'MASUK lewat jalur hijau ke parkir belakang.', { size: 11.5 }));
+  P.push(text(hint.x, hint.y + 11.5 * 1.3 + 3 + 11.5 * 0.78, 'KELUAR lewat jalur merah dari parkir ke gerbang.', { size: 11.5 }));
+  P.push(
+    text(hint.x, hint.y + 2 * (11.5 * 1.3) + 6 + 11.5 * 0.78, 'Motor bertanda ! lewat jalur salah. Ketuk motornya.', {
+      size: 11.5,
+      color: C.muted,
+    }),
+  );
+  y += hintH + 8;
+
+  // legenda
+  const legendH = 2 * 2 + 2 * 7 + 13;
+  const legend = frame(P, X0, y, CW, legendH, { pad: 10, fill: C.bg, shadow: 0, bw: 2 });
+  const swatch = (sx, color, label) => {
+    P.push(rect(sx, legend.y, 12, 12, C.black));
+    P.push(rect(sx + 1.5, legend.y + 1.5, 9, 9, color));
+    P.push(text(sx + 18, legend.y + 9 + 4, label, { size: 10.5 }));
+  };
+  swatch(legend.x, '#2FBF57', 'JALUR MASUK');
+  swatch(legend.x + 106, '#E8483F', 'JALUR KELUAR');
+  P.push(text(X1 - 12, legend.y + 9 + 4, 'KETUK MOTOR !', { size: 10.5, color: C.muted, anchor: 'end' }));
+  y += legendH + 10;
+
+  button(P, X0, y, CW - 3, 46, 'SELESAIKAN', { size: 14 });
+  y += 46;
+
+  return { parts: P, total: y + 19, fixed: false };
+}
+
+/* ------------------------------------------------------------------ */
 /* render                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -793,6 +1087,7 @@ const screens = [
   ['05-hasil-menang', 'Hasil menang', buildResult(true)],
   ['06-hasil-kalah', 'Hasil kalah', buildResult(false)],
   ['07-alur-aplikasi', 'Alur aplikasi', buildFlow()],
+  ['08-level-spesial', 'Level spesial', buildSpecial()],
 ];
 
 const built = [];
