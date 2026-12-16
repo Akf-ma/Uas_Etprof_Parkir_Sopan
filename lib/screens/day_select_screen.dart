@@ -110,8 +110,9 @@ class _SpecialCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      'Kampus Fasilkom TI USU. Jalur hijau untuk masuk, '
-                      'jalur merah untuk keluar.',
+                      'Kampus Fasilkom TI USU. Gerbang masuk/keluar sama di '
+                      'Jl. Universitas, jalur hijau masuk dan merah keluar '
+                      'beda di tengah. Parkir P di kiri.',
                       style: pixelText(
                         size: 12,
                         height: 1.3,
@@ -149,7 +150,7 @@ class _SpecialCard extends StatelessWidget {
               _LaneDot(color: kLaneOut, label: 'KELUAR'),
               const SizedBox(width: 14),
               Text(
-                '14 motor \u00B7 62 detik',
+                '12 motor \u00B7 36 detik',
                 style: pixelText(size: 11, color: AppColors.muted),
               ),
             ],
@@ -201,7 +202,7 @@ class _DayCard extends StatelessWidget {
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.accent,
+              color: day.color,
               border: Border.all(color: AppColors.black, width: 3),
             ),
             child: Text(
@@ -209,7 +210,7 @@ class _DayCard extends StatelessWidget {
               style: pixelText(
                 size: 26,
                 weight: FontWeight.w700,
-                color: AppColors.ink,
+                color: day.index == 2 ? Colors.white : AppColors.ink,
               ),
             ),
           ),
@@ -224,8 +225,14 @@ class _DayCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${day.bikes} motor \u00B7 ${day.note}',
+                  '${day.bikes} motor \u00B7 ${day.scene} \u00B7 '
+                  '${day.timeLimit.ceil()} dtk',
                   style: pixelText(size: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  day.note,
+                  style: pixelText(size: 11.5, color: AppColors.muted),
                 ),
                 const SizedBox(height: 8),
                 Row(

@@ -9,6 +9,8 @@ class DayConfig {
     required this.badRate,
     required this.label,
     required this.note,
+    required this.scene,
+    required this.color,
   });
 
   final int index;
@@ -18,35 +20,60 @@ class DayConfig {
   final String label;
   final String note;
 
+  /// Nuansa tampilan tiap level: PAGI / SORE / MALAM.
+  final String scene;
+  final Color color;
+
   String get title => 'Hari ${index + 1}';
   int get difficulty => index + 1;
+
+  /// Batas waktu tiap level, dibuat singkat supaya permainan tidak lama.
+  double get timeLimit => bikes * gap + 10;
 }
 
 const List<DayConfig> kDays = <DayConfig>[
   DayConfig(
     index: 0,
     bikes: 7,
-    gap: 4.5,
-    badRate: 0.55,
+    gap: 2.8,
+    badRate: 0.50,
     label: 'Santai',
-    note: 'Lapangan masih lega.',
+    note: 'Pagi cerah, lapangan masih lega.',
+    scene: 'PAGI',
+    color: Color(0xFF52D273),
   ),
   DayConfig(
     index: 1,
-    bikes: 11,
-    gap: 3.8,
+    bikes: 10,
+    gap: 2.5,
     badRate: 0.60,
     label: 'Rame',
-    note: 'Motor mulai berdesakan.',
+    note: 'Sore sibuk, motor mulai berdesakan.',
+    scene: 'SORE',
+    color: Color(0xFFFF9F43),
   ),
   DayConfig(
     index: 2,
-    bikes: 15,
-    gap: 3.2,
-    badRate: 0.65,
+    bikes: 13,
+    gap: 2.2,
+    badRate: 0.70,
     label: 'Padat',
-    note: 'Hampir semua parkir asal.',
+    note: 'Malam ramai, hampir semua parkir asal.',
+    scene: 'MALAM',
+    color: Color(0xFF8E7CFF),
   ),
+];
+
+/// Kalimat pembelaan pengendara yang parkir asal.
+const String kBadParkingQuote =
+    'Sebentar saja pak, cuma ke warung aku pak!';
+
+/// Variasi kalimat pengendara saat parkir asal.
+const List<String> kBadParkingQuotes = <String>[
+  kBadParkingQuote,
+  kBadParkingQuote,
+  'Bentar saja pak, cuma ke warung aku pak!',
+  'Pak, sebentar saja, aku cuma ke warung!',
 ];
 
 const List<String> kNames = <String>[
@@ -96,6 +123,9 @@ class MockBike {
   /// Baris tujuan saat motor masih berjalan dari gerbang bawah.
   /// Null berarti motor sudah sampai di tempat parkir.
   int? driveToY;
+
+  /// Hitung mundur balon percakapan pengendara saat parkir asal.
+  double talk = 0;
 
   bool get driving => driveToY != null;
 }

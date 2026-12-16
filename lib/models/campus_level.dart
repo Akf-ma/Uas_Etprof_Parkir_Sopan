@@ -4,42 +4,48 @@ import 'package:flutter/material.dart';
 
 /// Peta level spesial: kampus Fasilkom TI USU.
 /// Semua koordinat dalam "piksel seni", lalu digambar ulang sesuai lebar layar.
+/// Denah mengikuti gambar acuan: Jl. Alumni di atas, Jl. Universitas di kanan,
+/// gerbang masuk/keluar yang sama di Jl. Universitas, jalur hijau masuk lewat
+/// sisi dalam, jalur merah keluar lewat sisi luar, dan parkir (P) di kiri.
 const double kCampusW = 288;
-const double kCampusH = 208;
+const double kCampusH = 180;
 
 /// Kecepatan motor di peta kampus (piksel seni per detik).
-const double kCampusSpeed = 42;
-const int kCampusBikes = 14;
-const double kCampusGap = 2.4;
-const double kCampusTime = 62;
-const double kWrongRate = 0.5;
+const double kCampusSpeed = 46;
+const int kCampusBikes = 12;
+const double kCampusGap = 1.8;
+const double kCampusTime = 36;
+const double kWrongRate = 0.55;
 
-/// Jalur masuk (hijau): dari gerbang depan, menyusuri sisi gedung,
-/// lalu turun ke parkir di belakang.
+/// Jalur masuk (hijau): dari Jl. Universitas lewat gerbang bersama, menyusuri
+/// sisi dalam gedung, lalu masuk ke parkir di kiri (lambang P).
 const List<Offset> kEntryLane = <Offset>[
-  Offset(110, 46),
-  Offset(118, 46),
-  Offset(118, 76),
-  Offset(200, 76),
-  Offset(200, 104),
-  Offset(222, 104),
+  Offset(270, 103),
+  Offset(209, 103),
+  Offset(209, 69),
+  Offset(147, 69),
+  Offset(147, 31),
+  Offset(102, 31),
+  Offset(102, 34),
 ];
 
-/// Jalur keluar (merah): dari parkir, memutar ke sisi luar,
-/// lalu kembali ke gerbang depan.
+/// Jalur keluar (merah): dari parkir lewat sisi luar gedung, lalu kembali ke
+/// gerbang yang sama di Jl. Universitas.
 const List<Offset> kExitLane = <Offset>[
-  Offset(222, 104),
-  Offset(204, 96),
-  Offset(204, 42),
-  Offset(100, 42),
+  Offset(102, 26),
+  Offset(213, 24),
+  Offset(213, 86),
+  Offset(207, 93),
+  Offset(207, 98),
+  Offset(270, 98),
 ];
 
-/// Kotak parkir di belakang gedung.
+/// Kotak parkir di kiri gedung (area bertanda P).
 const List<Offset> kSlots = <Offset>[
-  Offset(212, 124),
-  Offset(236, 124),
-  Offset(212, 140),
-  Offset(236, 140),
+  Offset(102, 48),
+  Offset(122, 48),
+  Offset(102, 62),
+  Offset(122, 62),
 ];
 
 const Color kLaneIn = Color(0xFF2FBF57);
@@ -85,25 +91,25 @@ double angleOnLane(List<Offset> points, double distance) {
   return math.atan2(b.dy - a.dy, b.dx - a.dx);
 }
 
-/// Jalur benar untuk motor yang masuk: dari gerbang ke kotak parkir.
+/// Jalur benar untuk motor yang masuk: dari Jl. Universitas ke kotak parkir.
 List<Offset> entryPathFor(int slot) => <Offset>[...kEntryLane, kSlots[slot]];
 
-/// Jalur benar untuk motor yang keluar: dari kotak parkir ke gerbang.
+/// Jalur benar untuk motor yang keluar: dari kotak parkir ke Jl. Universitas.
 List<Offset> exitPathFor(int slot) => <Offset>[
   kSlots[slot],
-  ...kExitLane.skip(1),
+  ...kExitLane,
 ];
 
-/// Jalur salah: masuk lewat jalur keluar (dari gerbang, jalur merah).
+/// Jalur salah: masuk lewat jalur keluar (dari Jl. Universitas, jalur merah).
 List<Offset> wrongEntryPathFor(int slot) => <Offset>[
   ...kExitLane.reversed,
   kSlots[slot],
 ];
 
-/// Jalur salah: keluar lewat jalur masuk (dari parkir ke gerbang, jalur hijau).
+/// Jalur salah: keluar lewat jalur masuk (dari parkir ke Jl. Universitas).
 List<Offset> wrongExitPathFor(int slot) => <Offset>[
   kSlots[slot],
-  ...kEntryLane.reversed.skip(1),
+  ...kEntryLane.reversed,
 ];
 
 /// Satu motor yang bergerak di peta kampus.

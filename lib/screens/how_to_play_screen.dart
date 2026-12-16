@@ -10,7 +10,7 @@ class HowToPlayScreen extends StatelessWidget {
   static const List<List<String>> _rules = <List<String>>[
     <String>[
       'Ketuk motornya',
-      'Motor yang parkir asal ditandai tanda ! merah. Ketuk untuk memilih.',
+      'Motor datang sendiri dibawa pengendara. Yang parkir asal ditandai ! merah dan beralasan "Sebentar saja pak, cuma ke warung aku pak!". Ketuk untuk memilih.',
     ],
     <String>[
       'Geser pakai panah',
@@ -30,7 +30,7 @@ class HowToPlayScreen extends StatelessWidget {
     ],
     <String>[
       'Jalur masuk dan jalur keluar',
-      'Di level spesial Fasilkom TI USU, jalur hijau untuk masuk dan jalur merah untuk keluar. Sebagian motor lewat jalur yang salah. Ketuk motornya supaya putar balik.',
+      'Di level spesial Fasilkom TI USU, gerbang masuk/keluar sama di Jl. Universitas. Jalur hijau masuk ke parkir P di kiri, jalur merah keluar; bedanya di tengah. Ketuk motor bertanda ! supaya putar balik.',
     ],
   ];
 

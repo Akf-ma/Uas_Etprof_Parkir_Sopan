@@ -440,9 +440,33 @@ function buildHowTo() {
 /* ------------------------------------------------------------------ */
 
 const DAYS = [
-  { num: '1', title: 'Hari 1 · Santai', note: '7 motor · Lapangan masih lega.', level: 1 },
-  { num: '2', title: 'Hari 2 · Rame', note: '11 motor · Motor mulai berdesakan.', level: 2 },
-  { num: '3', title: 'Hari 3 · Padat', note: '15 motor · Hampir semua parkir asal.', level: 3 },
+  {
+    num: '1',
+    title: 'Hari 1 · Santai',
+    info: '7 motor · PAGI · 30 dtk',
+    note: 'Pagi cerah, lapangan masih lega.',
+    level: 1,
+    color: C.good,
+    ink: C.ink,
+  },
+  {
+    num: '2',
+    title: 'Hari 2 · Rame',
+    info: '10 motor · SORE · 35 dtk',
+    note: 'Sore sibuk, motor mulai berdesakan.',
+    level: 2,
+    color: '#FF9F43',
+    ink: C.ink,
+  },
+  {
+    num: '3',
+    title: 'Hari 3 · Padat',
+    info: '13 motor · MALAM · 39 dtk',
+    note: 'Malam ramai, hampir semua parkir asal.',
+    level: 3,
+    color: '#8E7CFF',
+    ink: '#FFFFFF',
+  },
 ];
 
 function buildDaySelect() {
@@ -458,34 +482,109 @@ function buildDaySelect() {
   );
   y += 16;
 
+  // Kartu level spesial
+  {
+    const pad = 10;
+    const bw = 3;
+    const innerW = CW - 2 * bw - 2 * pad;
+    const textW = innerW - 52 - 12 - 8 - 82;
+    const desc =
+      'Kampus Fasilkom TI USU. Gerbang masuk/keluar sama di Jl. Universitas, jalur hijau masuk dan merah keluar beda di tengah. Parkir P di kiri.';
+    const descLines = wrap(desc, textW, 12);
+    const colH = 17 * 1.25 + 3 + descLines.length * 12 * 1.3;
+    const rowH = Math.max(52, colH);
+    const cardH = rowH + 9 + 14 + 20 + 6;
+    const inner = frame(P, X0, y, CW, cardH, { pad });
+
+    // ikon tiga jalur
+    P.push(rect(inner.x, inner.y, 52, 52, C.black));
+    P.push(rect(inner.x + 3, inner.y + 3, 46, 46, C.panelAlt));
+    P.push(rect(inner.x + 14, inner.y + 12, 24, 5, '#2FBF57'));
+    P.push(rect(inner.x + 14, inner.y + 21, 24, 5, '#E8483F'));
+    P.push(rect(inner.x + 14, inner.y + 30, 24, 5, C.accent));
+
+    const tx = inner.x + 64;
+    P.push(text(tx, inner.y + 17 * 0.78, 'LEVEL SPESIAL', { size: 17, weight: 700 }));
+    chip(P, tx + twidth('LEVEL SPESIAL', 17, 700) + 6, inner.y, 'BARU', {
+      color: C.good,
+      textColor: C.ink,
+      size: 9,
+      bw: 1.5,
+      padH: 5,
+      padV: 1,
+    });
+    descLines.forEach((line, i) => {
+      P.push(
+        text(tx, inner.y + 17 * 1.25 + 3 + 12 * 0.78 + i * 12 * 1.3, line, {
+          size: 12,
+          color: C.muted,
+        }),
+      );
+    });
+    const btnW = 82 - 3;
+    button(P, X0 + CW - 3 - pad - btnW, inner.y + (52 - 44) / 2, btnW, 44, 'MAIN', {
+      primary: true,
+      size: 14,
+    });
+
+    const my = inner.y + rowH + 9;
+    const laneDot = (sx, color, label) => {
+      P.push(rect(sx, my, 10, 10, C.black));
+      P.push(rect(sx + 1.5, my + 1.5, 7, 7, color));
+      P.push(text(sx + 15, my + 9, label, { size: 10.5 }));
+    };
+    laneDot(inner.x, '#2FBF57', 'MASUK');
+    laneDot(inner.x + 68, '#E8483F', 'KELUAR');
+    P.push(text(inner.x + 150, my + 9, '12 motor · 36 detik', { size: 11, color: C.muted }));
+
+    y += cardH + 18;
+    P.push(text(X0, y + 11 * 0.78, 'HARI WARUNG', { size: 11, color: C.muted, weight: 600, ls: 2 }));
+    y += 11 * 1.25 + 8;
+  }
+
   for (const day of DAYS) {
     const bw = 3;
     const pad = 10;
     const innerW = CW - 2 * bw - 2 * pad;
     const textW = innerW - 52 - 12 - 8 - 82;
     const titleLines = wrap(day.title, textW, 17, 700);
-    const noteLines = wrap(day.note, textW, 12);
-    const colH = titleLines.length * 17 * 1.25 + 2 + noteLines.length * 12 * 1.25 + 8 + 8;
+    const infoLines = wrap(day.info, textW, 12);
+    const noteLines = wrap(day.note, textW, 11.5);
+    const colH =
+      titleLines.length * 17 * 1.25 +
+      2 +
+      infoLines.length * 12 * 1.25 +
+      2 +
+      noteLines.length * 11.5 * 1.25 +
+      8 +
+      8;
     const cardH = Math.max(52, colH) + 20 + 6;
     const inner = frame(P, X0, y, CW, cardH, { pad });
 
     // nomor hari
     P.push(rect(inner.x, inner.y + (Math.max(52, colH) - 52) / 2, 52, 52, C.black));
-    P.push(rect(inner.x + 3, inner.y + (Math.max(52, colH) - 52) / 2 + 3, 46, 46, C.accent));
+    P.push(rect(inner.x + 3, inner.y + (Math.max(52, colH) - 52) / 2 + 3, 46, 46, day.color));
     P.push(text(inner.x + 26, inner.y + (Math.max(52, colH) - 52) / 2 + 26 + 26 * 0.36, day.num, {
       size: 26,
       weight: 700,
-      color: C.ink,
+      color: day.ink,
       anchor: 'middle',
     }));
 
     const tx = inner.x + 64;
-    let ty = inner.y + (Math.max(52, colH) - colH) / 2 + (Math.max(52, colH) - colH) / 2;
-    ty = inner.y + (Math.max(52, colH) - Math.min(colH, 52)) / 2;
+    let ty = inner.y + (Math.max(52, colH) - Math.min(colH, 52)) / 2;
+    // samakan posisi vertikal isi kartu
+    ty = inner.y + (Math.max(52, colH) - colH) / 2;
     P.push(text(tx, ty + 17 * 0.78, day.title, { size: 17, weight: 700 }));
     ty += 17 * 1.25 + 2;
-    P.push(text(tx, ty + 12 * 0.78, day.note, { size: 12, color: C.muted }));
-    ty += 12 * 1.25 + 8;
+    infoLines.forEach((line, i) => {
+      P.push(text(tx, ty + 12 * 0.78 + i * 12 * 1.25, line, { size: 12, color: C.muted }));
+    });
+    ty += infoLines.length * 12 * 1.25 + 2;
+    noteLines.forEach((line, i) => {
+      P.push(text(tx, ty + 11.5 * 0.78 + i * 11.5 * 1.25, line, { size: 11.5, color: C.muted }));
+    });
+    ty += noteLines.length * 11.5 * 1.25 + 8;
     for (let i = 0; i < 3; i++) {
       const bx = tx + i * 22;
       P.push(rect(bx, ty, 18, 8, C.black));
@@ -493,7 +592,10 @@ function buildDaySelect() {
     }
 
     const btnW = 82 - 3;
-    button(P, X0 + CW - 3 - 10 - btnW - 0, y + (cardH - 44) / 2, btnW, 44, 'MAIN', { primary: true, size: 14 });
+    button(P, X0 + CW - 3 - 10 - btnW - 0, y + (cardH - 44) / 2, btnW, 44, 'MAIN', {
+      primary: true,
+      size: 14,
+    });
     y += cardH + 12;
   }
 
@@ -739,35 +841,38 @@ function buildFlow() {
 /* ------------------------------------------------------------------ */
 
 const CAMPUS_W = 288;
-const CAMPUS_H = 208;
+const CAMPUS_H = 180;
 const CAMPUS_ENTRY = [
-  [110, 46],
-  [118, 46],
-  [118, 76],
-  [200, 76],
-  [200, 104],
-  [222, 104],
+  [270, 103],
+  [209, 103],
+  [209, 69],
+  [147, 69],
+  [147, 31],
+  [102, 31],
+  [102, 34],
 ];
 const CAMPUS_EXIT = [
-  [222, 104],
-  [204, 96],
-  [204, 42],
-  [100, 42],
+  [102, 26],
+  [213, 24],
+  [213, 86],
+  [207, 93],
+  [207, 98],
+  [270, 98],
 ];
 const CAMPUS_SLOTS = [
-  [212, 124],
-  [236, 124],
-  [212, 140],
-  [236, 140],
+  [102, 48],
+  [122, 48],
+  [102, 62],
+  [122, 62],
 ];
 const CAMPUS_BLD = [
-  [8, 44, 56, 30, 'TEN COFFEE'],
-  [128, 50, 68, 22, 'FASILKOM'],
-  [210, 46, 38, 26, 'PENDOPO'],
-  [24, 122, 64, 30, 'MAGISTER'],
-  [100, 112, 88, 34, 'DIREKTORAT'],
-  [150, 158, 46, 22, 'S3'],
-  [52, 166, 44, 18, 'USU PRESS'],
+  [22, 27, 54, 15, 'TEN COFFEE'],
+  [156, 40, 46, 21, 'FASILKOM'],
+  [226, 41, 26, 35, 'PENDOPO'],
+  [18, 113, 68, 27, 'MAGISTER'],
+  [102, 120, 92, 27, 'DIREKTORAT SI'],
+  [206, 125, 44, 31, 'S3 ILMU\nKOMPUTER'],
+  [34, 143, 42, 13, 'USU PRESS'],
 ];
 
 function laneLen(pts) {
@@ -794,7 +899,7 @@ function lanePoint(pts, d) {
   return [last[0], last[1], 0];
 }
 
-function campusBikeSVG(px, py, deg, color) {
+function campusBikeSVG(px, py, deg, color, rider = false) {
   const parts = [
     ['rgba(0,0,0,0.33)', -4, -5, 9, 13],
     ['#15161E', -3, -8, 6, 3],
@@ -804,10 +909,19 @@ function campusBikeSVG(px, py, deg, color) {
     ['rgba(255,255,255,0.4)', -3, -4, 1, 5],
     ['#FFE9A8', -1, -7, 3, 2],
     ['#E33333', -1, 7, 2, 2],
-  ]
-    .map(([fill, x, y, w, h]) => rect(x, y, w, h, fill))
-    .join('');
-  return `<g transform="translate(${n(px)},${n(py)}) rotate(${n((deg * 180) / Math.PI + 90)})">${parts}</g>`;
+  ];
+  if (rider) {
+    parts.push(
+      ['#E8B48A', -3, -3, 1, 2],
+      ['#E8B48A', 2, -3, 1, 2],
+      ['#3F8FE8', -2, -2, 4, 4],
+      ['#E8B48A', -1, -4, 2, 2],
+      ['#15161E', -2, -6, 4, 2],
+      ['#FFCC33', -2, -6, 4, 1],
+    );
+  }
+  const body = parts.map(([fill, x, y, w, h]) => rect(x, y, w, h, fill)).join('');
+  return `<g transform="translate(${n(px)},${n(py)}) rotate(${n((deg * 180) / Math.PI + 90)})">${body}</g>`;
 }
 
 function laneSVG(pts, color, arrows) {
@@ -823,58 +937,76 @@ function laneSVG(pts, color, arrows) {
   return out;
 }
 
-/** Gambar denah kampus 288x208 diskalakan ke lebar w. */
+/** Gambar denah kampus 288x180 diskalakan ke lebar w. */
 function campusSVG(x, y, w) {
   const s = w / CAMPUS_W;
   const o = [];
   const R = (fill, rx, ry, rw, rh) => o.push(rect(rx, ry, rw, rh, fill));
 
-  R('#C6CDD8', 0, 0, 288, 208);
-  R('#6E9160', 0, 78, 12, 44);
-  R('#6E9160', 0, 158, 288, 50);
-  R('#7DA36C', 0, 158, 288, 3);
-  R('#6E9160', 66, 80, 12, 30);
+  R('#DCE2EA', 0, 0, 288, 180);
 
+  // taman dan pepohonan
+  R('#6E9160', 0, 22, 8, 132);
+  R('#6E9160', 0, 156, 256, 24);
+  R('#7DA36C', 0, 156, 256, 2);
   for (const [tx, ty] of [
-    [6, 88],
-    [6, 112],
-    [20, 168],
-    [24, 196],
-    [120, 180],
-    [208, 186],
-    [250, 170],
-    [232, 190],
+    [4, 60],
+    [4, 96],
+    [16, 164],
+    [88, 168],
+    [140, 170],
+    [190, 168],
+    [244, 164],
+    [230, 174],
+    [66, 174],
   ]) {
     R('#3D5A38', tx - 5, ty + 1, 10, 4);
     R('#4E7443', tx - 4, ty - 4, 8, 8);
     R('#63915A', tx - 3, ty - 5, 6, 5);
   }
 
-  R('#D8DDE6', 64, 76, 190, 90);
+  // Jl. Alumni (atas) + Jl. Universitas (kanan)
+  R('#98A5B8', 0, 0, 288, 20);
+  R('#C6D0DD', 0, 19, 288, 1);
+  for (let mx = 6; mx < 284; mx += 16) {
+    if (mx > 92 && mx < 186) continue;
+    R('#E9EDF4', mx, 15, 8, 2);
+  }
+  R('#98A5B8', 258, 0, 30, 180);
+  R('#C6D0DD', 258, 20, 1, 160);
+  for (let my = 26; my < 174; my += 16) R('#E9EDF4', 271, my, 2, 8);
 
-  // jalan
-  R('#8C96A7', 0, 8, 288, 26);
-  R('#A9B3C2', 0, 8, 288, 2);
-  R('#A9B3C2', 0, 32, 288, 2);
-  for (let mx = 6; mx < 284; mx += 16) R('#E9EDF4', mx, 20, 8, 2);
-  R('#8C96A7', 256, 0, 32, 208);
-  R('#A9B3C2', 256, 0, 2, 208);
-  for (let my = 6; my < 200; my += 16) R('#E9EDF4', 271, my, 2, 8);
+  // jalan internal kampus: mulut gerbang + lintasan memutar gedung
+  R('#AAB6C7', 203, 94, 55, 15);
+  R('#C9D3DF', 203, 93, 55, 1);
+  R('#C9D3DF', 203, 109, 55, 1);
+  R('#AAB6C7', 203, 22, 16, 87);
+  R('#AAB6C7', 140, 63, 79, 13);
+  R('#AAB6C7', 140, 25, 13, 51);
+  R('#AAB6C7', 98, 21, 121, 15);
+  R('#C9D3DF', 203, 22, 1, 72);
+  R('#C9D3DF', 140, 63, 1, 13);
+  R('#C9D3DF', 140, 75, 66, 1);
+  R('#C9D3DF', 98, 21, 123, 1);
 
-  // lapangan
-  R('#8FA86C', 78, 82, 70, 12);
-  R('#7C9A60', 78, 94, 70, 12);
-  R('#E9EDF4', 82, 84, 62, 1);
-  R('#E9EDF4', 82, 103, 62, 1);
-  R('#E9EDF4', 112, 84, 1, 20);
+  // lapangan futsal Fasilkom
+  R('#8FA86C', 10, 48, 62, 36);
+  R('#7C9A60', 13, 51, 56, 30);
+  R('#E9EDF4', 16, 54, 50, 1);
+  R('#E9EDF4', 16, 77, 50, 1);
+  R('#E9EDF4', 16, 54, 1, 24);
+  R('#E9EDF4', 65, 54, 1, 24);
+  R('#E9EDF4', 41, 54, 1, 24);
+  R('#E9EDF4', 30, 61, 22, 12);
 
-  // parkir belakang
-  R('#7B8596', 196, 108, 52, 44);
-  R('#9AA5B6', 196, 108, 52, 1);
+  // parkir di kiri (lambang P)
+  R('#7B8596', 86, 36, 50, 36);
+  R('#9AA5B6', 86, 36, 50, 1);
+  R('#E9EDF4', 86, 71, 50, 1);
   for (const [sx, sy] of CAMPUS_SLOTS) {
-    R('#E9EDF4', sx - 10, sy - 8, 1, 18);
-    R('#E9EDF4', sx + 9, sy - 8, 1, 18);
-    R('#E9EDF4', sx - 10, sy + 9, 20, 1);
+    R('#E9EDF4', sx - 9, sy - 7, 1, 15);
+    R('#E9EDF4', sx + 8, sy - 7, 1, 15);
+    R('#E9EDF4', sx - 9, sy + 7, 17, 1);
   }
 
   // gedung
@@ -886,49 +1018,75 @@ function campusSVG(x, y, w) {
     R('#8F99A9', bx, by, 1, bh);
     R('#8F99A9', bx + bw - 1, by, 1, bh);
     R('#D3D9E4', bx + 3, by + 3, bw - 6, bh - 6);
-    for (let wx = bx + 6; wx < bx + bw - 7; wx += 8) {
-      for (let wy = by + 7; wy < by + bh - 6; wy += 9) {
+    for (let wx = bx + 5; wx < bx + bw - 6; wx += 8) {
+      for (let wy = by + 5; wy < by + bh - 5; wy += 8) {
         R('#9BA6B6', wx, wy, 3, 3);
       }
     }
   }
 
-  // dua jalur
+  // jalur hijau (masuk) & merah (keluar)
   o.push(laneSVG(CAMPUS_ENTRY, '#2FBF57', true));
   o.push(laneSVG(CAMPUS_EXIT, '#E8483F', true));
 
-  // palang gerbang
-  R('#52D273', 108, 34, 8, 3);
-  R('#FF5A4F', 96, 34, 8, 3);
+  // gerbang masuk/keluar bersama
+  R('#37404F', 251, 91, 2, 3);
+  R('#37404F', 251, 108, 2, 3);
+  R('#FFCC33', 251, 94, 2, 14);
+  R('#000000', 251, 97, 2, 2);
+  R('#000000', 251, 103, 2, 2);
 
   // label
-  o.push(text(112, 21 + 5, 'JL. ALUMNI', { size: 7, weight: 700, color: '#37404F' }));
+  o.push(text(144, 12, 'JL. ALUMNI', { size: 7.5, weight: 700, color: '#37404F', anchor: 'middle' }));
   o.push(
-    `<g transform="translate(278,96) rotate(90)">${text(0, 5, 'JL. UNIVERSITAS', { size: 6.5, weight: 700, color: '#37404F' })}</g>`,
+    `<g transform="translate(283,86) rotate(90)">${text(0, 0, 'JL. UNIVERSITAS', { size: 6.5, weight: 700, color: '#37404F' })}</g>`,
   );
-  o.push(text(62, 34 + 4, 'KELUAR', { size: 6, weight: 700, color: '#E8483F' }));
-  o.push(text(68, 46 + 4, 'MASUK', { size: 6, weight: 700, color: '#2FBF57' }));
-  o.push(text(238, 108 + 5, 'P', { size: 7, weight: 700, color: '#E9EDF4' }));
-  o.push(text(88, 90 + 4, 'LAPANGAN', { size: 5.6, weight: 700, color: '#2F4030' }));
+  o.push(text(235, 119, 'GERBANG', { size: 5.4, weight: 600, color: '#37404F', anchor: 'middle' }));
+
+  // lambang P parkir
+  R('#000000', 71.5, 38.5, 13, 13);
+  R('#2F6FED', 73, 40, 10, 10);
+  o.push(text(78, 48.5, 'P', { size: 11, weight: 700, color: '#FFFFFF', anchor: 'middle' }));
+  o.push(text(111, 81, 'PARKIR', { size: 5.2, weight: 600, color: '#37404F', anchor: 'middle' }));
+
+  o.push(text(41, 81, 'LAPANGAN', { size: 4.8, weight: 700, color: '#2F4030', anchor: 'middle' }));
+  o.push(text(41, 86, 'FUTSAL', { size: 4.8, weight: 700, color: '#2F4030', anchor: 'middle' }));
+
   for (const [bx, by, bw, bh, label] of CAMPUS_BLD) {
-    if (bw < 40) continue;
-    o.push(text(bx + 5, by + bh - 5, label, { size: 5.4, weight: 700, color: '#5C6573' }));
+    const lines = label.split('\n');
+    const lineH = 5.8;
+    const baseY = by + bh - 4 - (lines.length - 1) * lineH;
+    lines.forEach((line, i) => {
+      o.push(
+        text(bx + 4, baseY + i * lineH, line, {
+          size: bh < 16 ? 4.6 : 5.2,
+          weight: 700,
+          color: '#5C6573',
+        }),
+      );
+    });
   }
 
   // motor terparkir
   o.push(campusBikeSVG(CAMPUS_SLOTS[0][0], CAMPUS_SLOTS[0][1], -Math.PI / 2, '#3F8FE8'));
   o.push(campusBikeSVG(CAMPUS_SLOTS[3][0], CAMPUS_SLOTS[3][1], -Math.PI / 2, '#B96AD9'));
 
-  // motor masuk (hijau), motor salah jalur (merah), motor keluar (merah)
-  const onEntry = lanePoint(CAMPUS_ENTRY, 46);
-  o.push(campusBikeSVG(onEntry[0], onEntry[1], onEntry[2], '#E8483F'));
-  o.push(campusBikeSVG(onEntry[0] - 5, onEntry[1] - 17, 0, '#FF5A4F'));
-  R('#000000', onEntry[0] - 6, onEntry[1] - 23, 10, 10);
-  R('#FF5A4F', onEntry[0] - 5, onEntry[1] - 22, 8, 8);
-  R('#FFFFFF', onEntry[0] - 2, onEntry[1] - 20, 2, 3);
-  R('#FFFFFF', onEntry[0] - 2, onEntry[1] - 16, 2, 1.5);
-  const onExit = lanePoint(CAMPUS_EXIT, 34);
-  o.push(campusBikeSVG(onExit[0], onExit[1], onExit[2], '#52B45A'));
+  // motor masuk benar di jalur hijau (dengan pengendara)
+  const onEntry = lanePoint(CAMPUS_ENTRY, 112);
+  o.push(campusBikeSVG(onEntry[0], onEntry[1], onEntry[2], '#E8483F', true));
+
+  // motor salah jalur: lewat jalur merah arah berlawanan + balon !
+  const revExit = [...CAMPUS_EXIT].reverse();
+  const wrong = lanePoint(revExit, 82);
+  o.push(campusBikeSVG(wrong[0], wrong[1], wrong[2], '#52B45A', true));
+  const wx = wrong[0] - 5;
+  const wy = wrong[1] - 22;
+  R('#000000', wx - 1.5, wy - 1.5, 13, 15);
+  R('#FF5A4F', wx, wy, 10, 12);
+  R('#FFD9D6', wx + 1, wy + 1, 8, 1);
+  R('#FFFFFF', wx + 4, wy + 2.5, 2, 4.5);
+  R('#FFFFFF', wx + 4, wy + 8.5, 2, 2);
+  R('#FF5A4F', wrong[0] - 1.5, wy + 12, 3, 3);
 
   return `<g transform="translate(${n(x)},${n(y)}) scale(${n(s)})" shape-rendering="crispEdges">${o.join('')}</g>`;
 }
@@ -942,24 +1100,29 @@ function buildSpecial() {
 
   // HUD
   button(P, X0, 10, 42, 38, '◀', { size: 13 });
-  chip(P, X0 + 48, 17, 'SPESIAL', { color: C.accent, textColor: C.ink, size: 11 });
+  const chip1 = chip(P, X0 + 48, 17, 'SPESIAL', { color: C.accent, textColor: C.ink, size: 11 });
+  chip(P, X0 + 48 + chip1.w + 6, 17, 'FASILKOM', { size: 11, textColor: C.muted });
   const soundW = twidth('♪', 12, 600) + 14 + 4;
   chip(P, X1 - soundW, 18, '♪', { size: 12, textColor: C.accent, padH: 7, padV: 3 });
-  P.push(text(X1 - soundW - 6, 18 + 17 * 0.5 + 11 * 0.36, 'SISA 0:52', { size: 11, anchor: 'end' }));
+  P.push(text(X1 - soundW - 6, 18 + 17 * 0.5 + 11 * 0.36, 'SISA 0:26', { size: 11, anchor: 'end' }));
 
   // meter + hitungan
   P.push(rect(X0, 56, CW - 112, 12, C.black));
   P.push(rect(X0 + 2, 58, CW - 116, 8, C.good));
-  P.push(text(X1 - 54, 60 + 11.5 * 0.36, '2/14', { size: 11.5, color: C.muted, anchor: 'end' }));
+  P.push(text(X1 - 54, 60 + 11.5 * 0.36, '2/12', { size: 11.5, color: C.muted, anchor: 'end' }));
   P.push(text(X1, 60 + 11.5 * 0.36, 'BALIK 1', { size: 11.5, color: C.accent, anchor: 'end' }));
 
-  // pesan
-  P.push(text(W / 2, 76 + 23 + 13.5 * 0.36, 'Salah jalur pak! Putar balik, masuk lewat jalur hijau.', {
-    size: 13.5,
+  // pesan (dua baris seperti di layar Flutter)
+  P.push(text(W / 2, 80 + 13 * 0.78, 'Salah jalur pak! Ada yang masuk lewat jalur keluar.', {
+    size: 13,
+    anchor: 'middle',
+  }));
+  P.push(text(W / 2, 98 + 13 * 0.78, 'Ketuk motornya supaya putar balik.', {
+    size: 13,
     anchor: 'middle',
   }));
 
-  // peta
+  // peta kampus (landscape 288x180)
   const mapW = CW - 6;
   const mapH = (mapW * CAMPUS_H) / CAMPUS_W;
   const frameY = 130;
@@ -974,7 +1137,7 @@ function buildSpecial() {
   const boxes = [
     ['1', 'DIPUTAR BALIK', C.good],
     ['0', 'LOLOS SALAH', C.bad],
-    ['2/14', 'MOTOR', C.accent],
+    ['2/12', 'MOTOR', C.accent],
   ];
   boxes.forEach(([value, label, color], i) => {
     const bx = X0 + i * (boxW + 8);
@@ -995,16 +1158,21 @@ function buildSpecial() {
   y += 58 + 10;
 
   // petunjuk
-  const hintH = 2 * 3 + 9 * 2 + 3 * (11.5 * 1.3) + 6;
+  const hintH = 2 * 3 + 9 * 2 + 2 * 3 + 4 * (11.5 * 1.3) + 6;
   const hint = frame(P, X0, y, CW, hintH, { pad: 9, fill: C.bg, shadow: 0, bw: 2 });
-  P.push(text(hint.x, hint.y + 11.5 * 0.78, 'MASUK lewat jalur hijau ke parkir belakang.', { size: 11.5 }));
-  P.push(text(hint.x, hint.y + 11.5 * 1.3 + 3 + 11.5 * 0.78, 'KELUAR lewat jalur merah dari parkir ke gerbang.', { size: 11.5 }));
+  let hy = hint.y + 11.5 * 0.78;
+  P.push(text(hint.x, hy, 'MASUK: jalur hijau dari Jl. Universitas ke parkir P (kiri).', { size: 11.5 }));
+  hy += 11.5 * 1.3 + 3;
+  P.push(text(hint.x, hy, 'KELUAR: jalur merah dari parkir P kembali ke Jl. Universitas.', { size: 11.5 }));
+  hy += 11.5 * 1.3 + 3;
   P.push(
-    text(hint.x, hint.y + 2 * (11.5 * 1.3) + 6 + 11.5 * 0.78, 'Motor bertanda ! lewat jalur salah. Ketuk motornya.', {
+    text(hint.x, hy, 'Gerbang sama, tengahnya beda. Motor ! salah jalur:', {
       size: 11.5,
       color: C.muted,
     }),
   );
+  hy += 11.5 * 1.3;
+  P.push(text(hint.x, hy, 'ketuk untuk putar balik.', { size: 11.5, color: C.muted }));
   y += hintH + 8;
 
   // legenda

@@ -4,9 +4,10 @@ Versi Flutter dari game `parkir-sopan.html`: kau juru parkir di depan warung,
 motor yang parkir asal ditandai `!` dan harus digeser/diputar sampai masuk kotak
 parkir sebelum kepuasan warga habis.
 
-Tahap sekarang: **mockup UI + alur layar + mekanik dasar**. Motor datang sendiri
-tiap beberapa detik, tiap level punya batas waktu, dan ada satu level spesial
-(kampus Fasilkom TI USU) dengan jalur masuk dan jalur keluar. Suara 8-bit belum.
+Tahap sekarang: **mockup UI + alur layar + mekanik dasar + audio 8-bit**. Motor
+datang sendiri tiap beberapa detik dibawa pengendara, tiap level punya batas
+waktu singkat, dan ada satu level spesial (kampus Fasilkom TI USU) dengan jalur
+masuk dan jalur keluar.
 
 ## Menjalankan
 
@@ -24,7 +25,8 @@ Font Pixelify Sans sudah dibundel di `assets/fonts`, tidak butuh internet.
 | --- | --- |
 | `lib/main.dart` | Entry point + tema aplikasi |
 | `lib/theme.dart` | Palet warna & helper teks (`pixelText`) dari HTML asli |
-| `lib/app_state.dart` | Preferensi suara (mock) |
+| `lib/app_state.dart` | Preferensi suara |
+| `lib/audio_service.dart` | Musik latar 8-bit + efek suara (`audioplayers`) |
 | `lib/models/mock_data.dart` | `DayConfig`, `MockBike`, data contoh per hari, `LotRules` (aturan parkir) |
 | `lib/models/campus_level.dart` | Peta kampus level spesial: jalur hijau (masuk), jalur merah (keluar), jalur salah, `CampusBike` |
 | `lib/widgets/pixel_ui.dart` | `PixelFrame`, `PixelButton`, `PixelChip`, `PixelHeader`, `ScreenFrame`, latar titik |
@@ -99,11 +101,11 @@ warna hijau/merah.
 Kartu **Level spesial** (kampus Fasilkom, jalur hijau/merah) di paling atas,
 lalu tiga kartu hari dari `kDays`:
 
-| Hari | Motor | Jeda datang | Peluang parkir asal |
-| --- | --- | --- | --- |
-| 1 · Santai | 7 | 4.5 s | 55% |
-| 2 · Rame | 11 | 3.8 s | 60% |
-| 3 · Padat | 15 | 3.2 s | 65% |
+| Hari | Motor | Jeda datang | Peluang parkir asal | Batas waktu |
+| --- | --- | --- | --- | --- |
+| 1 · Santai (Pagi) | 7 | 2.8 s | 50% | 30 dtk |
+| 2 · Rame (Sore) | 10 | 2.5 s | 60% | 35 dtk |
+| 3 · Padat (Malam) | 13 | 2.2 s | 70% | 39 dtk |
 
 ### 4. Bermain
 - HUD: tombol kembali, `HARI n`, `Datang x/y`, toggle suara.
@@ -112,36 +114,38 @@ lalu tiga kartu hari dari `kDays`:
 - Lapangan 160×224 px diskalakan, border hitam + bayangan keras.
 - Pad: `Putar` `▲` `Selesai` / `◀` `▼` `▶`.
 
-Motor datang sendiri: satu motor tiap `gap` detik (4.5 / 3.8 / 3.2 s) sampai
-jumlah hari penuh. Motor masuk dari gerbang bawah lalu naik ke tempatnya.
-Batas waktu tiap hari = `motor × gap + 14` detik dan tampil sebagai `SISA m:ss`.
+Motor datang sendiri dibawa pengendara (terlihat di atas motor): satu motor
+tiap `gap` detik (2.8 / 2.5 / 2.2 s) sampai jumlah hari penuh. Motor masuk dari
+gerbang bawah lalu naik ke tempatnya. Tampilan tiap level berbeda: Hari 1 pagi
+cerah, Hari 2 sore hangat dengan lentera, Hari 3 malam dengan lampu jalan.
+Batas waktu tiap hari tampil sebagai `SISA m:ss`.
 
-Interaksi: ketuk motor untuk memilih (kotak hijau kalau sudah rapi, merah kalau
-belum), geser dengan panah, putar dengan tombol Putar. Motor yang baru jadi rapi
-menambah `Motor dirapikan` dan meter +4. Meter turun 1 poin per detik selama
-masih ada motor berantakan. Hari selesai sendiri kalau waktu habis, meter habis,
-atau semua motor sudah rapi.
+Saat pengendara parkir asal, muncul balon `BENTAR PAK!` dan pesan
+`"Sebentar saja pak, cuma ke warung aku pak!"` di layar. Interaksi: ketuk motor
+untuk memilih (kotak hijau kalau sudah rapi, merah kalau belum), geser dengan
+panah, putar dengan tombol Putar. Motor yang baru jadi rapi menambah
+`Motor dirapikan` dan meter +4. Meter turun 1 poin per detik selama masih ada
+motor berantakan. Hari selesai sendiri kalau waktu habis, meter habis, atau
+semua motor sudah rapi.
 
 ### 4b. Level spesial: kampus Fasilkom TI USU
-Peta denah kampus (Jl. Alumni di atas, Jl. Universitas di kanan) dengan dua
-jalur satu arah:
+Peta denah kampus landscape (Jl. Alumni di atas, Jl. Universitas di kanan)
+dengan gerbang masuk dan keluar yang sama di Jl. Universitas:
 
-- **Jalur hijau = masuk**, dari gerbang depan menyusuri koridor gedung ke parkir
-di belakang.
-- **Jalur merah = keluar**, dari parkir memutar ke sisi luar lalu kembali ke gerbang.
+- **Jalur hijau = masuk**, dari gerbang bersama menyusuri sisi dalam gedung lalu
+  masuk ke parkir bertanda **P** di kiri.
+- **Jalur merah = keluar**, dari parkir melewati sisi luar gedung (atas-kanan)
+  lalu kembali ke gerbang yang sama.
 
-Semua jalur ada di dalam kampus; tidak ada yang melebar ke Jl. Alumni. Denah
-mengikuti gambar acuan: Jl. Alumni di atas, Jl. Universitas di kanan, lapangan
-di kiri, parkir di belakang gedung Direktorat.
-
-Sebagian motor (50%) lewat jalur yang salah: masuk lewat jalur keluar, atau
+Sebagian motor (55%) lewat jalur yang salah: masuk lewat jalur keluar, atau
 keluar lewat jalur masuk. Motor itu ditandai `!`. Ketuk motornya → pesan
 `Salah jalur pak! Putar balik, masuk lewat jalur hijau.` (atau `...keluar lewat
-jalur merah.`), motor pindah ke jalur yang benar dan lanjut dari gerbang.
+jalur merah.`), motor langsung pindah ke jalur yang benar dan lanjut.
 
 Motor yang lolos tanpa diklik mengurangi kepatuhan 12 poin. Level berakhir
-setelah 62 detik atau 14 motor selesai. Statistik: `Diputar balik`, `Lolos salah
-jalur`, dan `Motor` yang sudah datang.
+setelah 36 detik atau 12 motor selesai. Statistik: `Diputar balik`, `Lolos salah
+jalur`, dan `Motor` yang sudah datang. Layar ini memutar musik 8-bit khusus
+(`assets/audio/spesial_loop.wav`) dan efek suara.
 
 ### 5. Hasil
 Latar lapangan diredupkan, kartu hasil berisi bintang, judul
@@ -167,11 +171,10 @@ Port langsung dari fungsi `legal`, `cells`, `inside`, `free`, dan `why` di HTML:
 
 ## Yang belum dikerjakan (langkah berikutnya)
 
-1. Suara 8-bit (`beep`) dan animasi pejalan kaki.
+1. Animasi pejalan kaki yang lebih hidup dan variasi rute motor yang lebih kaya.
 2. Progresi hari otomatis + skor bintang tersimpan.
-3. Peta kampus: jalur salah yang lebih beragam (mis. lewat trotoar) dan
-   penanda arah panah di aspal.
-4. Ganti state lokal (`setState`) dengan `ChangeNotifier`/Riverpod, dan
+3. Ganti state lokal (`setState`) dengan `ChangeNotifier`/Riverpod, dan
    `MockBike` dengan model game asli.
-5. Ekspor ulang mockup Figma (`bun tool/figma_mockups.mjs`) supaya memuat
-   level spesial.
+
+Mockup Figma (`mockup_figma/*.svg`) dibuat ulang dengan
+`node tool/figma_mockups.mjs`; audio dengan `node tool/generate_audio.mjs`.

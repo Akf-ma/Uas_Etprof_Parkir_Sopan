@@ -93,7 +93,10 @@ class ResultScreen extends StatelessWidget {
             child: Center(
               child: AspectRatio(
                 aspectRatio: kArtW / kArtH,
-                child: ParkingLotCanvas(bikes: mockBikesForDay(dayIndex)),
+                child: ParkingLotCanvas(
+                  bikes: mockBikesForDay(dayIndex),
+                  dayIndex: dayIndex,
+                ),
               ),
             ),
           ),

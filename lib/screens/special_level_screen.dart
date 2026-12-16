@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../audio_service.dart';
 import '../models/campus_level.dart';
 import '../models/mock_data.dart';
 import '../theme.dart';
@@ -42,12 +43,14 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
   @override
   void initState() {
     super.initState();
+    GameAudio.instance.playMusic(GameAudio.specialMusic);
     _ticker = Timer.periodic(const Duration(milliseconds: 100), _tick);
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    GameAudio.instance.stopMusic();
     super.dispose();
   }
 
@@ -104,8 +107,8 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
 
     if (wrong) {
       _message = entering
-          ? 'Ada yang masuk lewat jalur keluar. Ketuk motornya!'
-          : 'Ada yang keluar lewat jalur masuk. Ketuk motornya!';
+          ? 'Salah jalur pak! Ada yang masuk lewat jalur keluar. Ketuk motornya!'
+          : 'Salah jalur pak! Ada yang keluar lewat jalur masuk. Ketuk motornya!';
     }
   }
 
@@ -117,6 +120,7 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
       _message = bike.entering
           ? 'Salah jalur pak! Ada yang masuk lewat jalur keluar.'
           : 'Salah jalur pak! Ada yang keluar lewat jalur masuk.';
+      GameAudio.instance.sfx(GameAudio.sfxWrong);
       return;
     }
     if (bike.entering) _parked.add(bike);
@@ -172,8 +176,10 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
         _message = bike.entering
             ? 'Salah jalur pak! Putar balik, masuk lewat jalur hijau.'
             : 'Salah jalur pak! Putar balik, keluar lewat jalur merah.';
+        GameAudio.instance.sfx(GameAudio.sfxFix);
       } else {
         _message = 'Itu sudah benar, biarkan lewat.';
+        GameAudio.instance.sfx(GameAudio.sfxTap);
       }
     });
   }
@@ -185,6 +191,8 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
 
     final int mood = _mood.round();
     final bool win = mood >= 50;
+    GameAudio.instance.sfx(win ? GameAudio.sfxWin : GameAudio.sfxLose);
+    GameAudio.instance.stopMusic();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => ResultScreen(
@@ -300,11 +308,17 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
           ),
         ),
         const SizedBox(width: 6),
-        const PixelChip(
+        PixelChip(
           label: 'SPESIAL',
           color: AppColors.accent,
           textColor: AppColors.ink,
           fontSize: 11,
+        ),
+        const SizedBox(width: 6),
+        const PixelChip(
+          label: 'FASILKOM',
+          fontSize: 11,
+          textColor: AppColors.muted,
         ),
         const Spacer(),
         PixelChip(
@@ -417,17 +431,17 @@ class _SpecialLevelScreenState extends State<SpecialLevelScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'MASUK lewat jalur hijau ke parkir belakang.',
+            'MASUK: jalur hijau dari Jl. Universitas ke parkir P (kiri).',
             style: pixelText(size: 11.5, height: 1.3),
           ),
           const SizedBox(height: 3),
           Text(
-            'KELUAR lewat jalur merah dari parkir ke gerbang.',
+            'KELUAR: jalur merah dari parkir P kembali ke Jl. Universitas.',
             style: pixelText(size: 11.5, height: 1.3),
           ),
           const SizedBox(height: 3),
           Text(
-            'Motor bertanda ! lewat jalur salah. Ketuk motornya.',
+            'Gerbang sama, tengahnya beda. Motor ! salah jalur: ketuk untuk putar balik.',
             style: pixelText(size: 11.5, height: 1.3, color: AppColors.muted),
           ),
         ],
