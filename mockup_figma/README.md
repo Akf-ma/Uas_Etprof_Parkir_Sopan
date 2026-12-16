@@ -11,7 +11,7 @@ teks yang bisa diedit** (bukan gambar mati).
 | `01-menu.svg` | Menu utama | 390 × 844 |
 | `02-cara-main.svg` | Cara main (5 aturan + legenda warna) | 390 × 844 |
 | `03-pilih-hari.svg` | Pilih hari (3 tingkat) | 390 × 844 |
-| `08-level-spesial.svg` | Level spesial: denah kampus Fasilkom TI USU, jalur hijau (masuk) & merah (keluar) | 390 × 844 |
+| `08-level-spesial.svg` | Level spesial: denah kampus Fasilkom TI USU — Jl. Alumni (atas), Jl. Universitas (kanan), gerbang masuk/keluar sama, jalur hijau (masuk) & merah (keluar), parkir P di kiri | 390 × 844 |
 | `04-bermain.svg` | Bermain (HUD, meter warga, lapangan, pad) | 390 × 844 |
 | `05-hasil-menang.svg` | Hasil menang (3 bintang) | 390 × 844 |
 | `06-hasil-kalah.svg` | Hasil kalah (warga marah) | 390 × 844 |
@@ -69,8 +69,9 @@ Kalau teks tampil dengan font lain:
 Kalau mockup Flutter diubah, jalankan lagi generatornya:
 
 ```bash
-bun tool/figma_mockups.mjs
+node tool/figma_mockups.mjs
 ```
 
 Generator membaca warna/teks/ukuran yang sama seperti `lib/`, jadi SVG akan
-selalu mengikuti versi terbaru dari layar-layarnya.
+selalu mengikuti versi terbaru dari layar-layarnya. Aset audio 8-bit dibuat
+ulang dengan `node tool/generate_audio.mjs` ke folder `assets/audio/`.

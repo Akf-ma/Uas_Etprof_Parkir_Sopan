@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 import '../models/campus_level.dart';
 import '../theme.dart';
 
-/// Peta kampus Fasilkom TI USU: denah gedung, lapangan, parkir belakang,
-/// dan dua jalur (hijau masuk, merah keluar).
+/// Peta kampus Fasilkom TI USU: Jl. Alumni di atas, Jl. Universitas di kanan,
+/// gerbang masuk/keluar bersama di Jl. Universitas, jalur hijau (masuk) lewat
+/// sisi dalam, jalur merah (keluar) lewat sisi luar, parkir (P) di kiri.
 class CampusMapCanvas extends StatelessWidget {
   const CampusMapCanvas({
     super.key,
@@ -21,7 +22,7 @@ class CampusMapCanvas extends StatelessWidget {
 
   CampusBike? _pick(Offset art) {
     CampusBike? best;
-    double bestDistance = 15;
+    double bestDistance = 16;
     for (final CampusBike bike in bikes) {
       final double d = (bike.position - art).distance;
       if (d < bestDistance) {
@@ -64,13 +65,13 @@ class _Building {
 }
 
 const List<_Building> _buildings = <_Building>[
-  _Building(8, 44, 56, 30, 'TEN COFFEE'),
-  _Building(128, 50, 68, 22, 'FASILKOM'),
-  _Building(210, 46, 38, 26, 'PENDOPO'),
-  _Building(24, 122, 64, 30, 'MAGISTER'),
-  _Building(100, 112, 88, 34, 'DIREKTORAT'),
-  _Building(150, 158, 46, 22, 'S3'),
-  _Building(52, 166, 44, 18, 'USU PRESS'),
+  _Building(22, 27, 54, 15, 'TEN COFFEE'),
+  _Building(156, 40, 46, 21, 'FASILKOM'),
+  _Building(226, 41, 26, 35, 'PENDOPO'),
+  _Building(18, 113, 68, 27, 'MAGISTER'),
+  _Building(102, 120, 92, 27, 'DIREKTORAT SI'),
+  _Building(206, 125, 44, 31, 'S3 ILMU\nKOMPUTER'),
+  _Building(34, 143, 42, 13, 'USU PRESS'),
 ];
 
 class _CampusPainter extends CustomPainter {
@@ -93,35 +94,42 @@ class _CampusPainter extends CustomPainter {
     }
 
     _ground(rect);
+    _grass(rect);
     _roads(rect);
+    _corridor(rect);
     _field(rect);
     _lot(rect);
     _buildings3d(rect);
     _lanes(canvas);
-    _gates(rect);
+    _gate(rect);
 
     for (final CampusBike bike in parked) {
       _sprite(canvas, rect, kSlots[bike.slot], -math.pi / 2, bike.color);
     }
 
     for (final CampusBike bike in bikes) {
-      if (bike.wrong) {
-        final Offset p = bike.position;
-        rect(const Color(0x66000000), p.dx - 5, p.dy - 16, 10, 10);
-        rect(AppColors.bad, p.dx - 5, p.dy - 17, 10, 10);
-        rect(Colors.white, p.dx - 1, p.dy - 15, 2, 4);
-        rect(Colors.white, p.dx - 1, p.dy - 9, 2, 2);
-      }
+      final Offset p = bike.position;
       if (bike.flash > 0) {
-        final Offset p = bike.position;
         final Paint ring = Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..isAntiAlias = false
           ..color = AppColors.good.withValues(alpha: bike.flash.clamp(0.0, 1.0));
-        canvas.drawRect(Rect.fromCenter(center: p, width: 18, height: 18), ring);
+        canvas.drawRect(Rect.fromCenter(center: p, width: 20, height: 20), ring);
       }
-      _sprite(canvas, rect, bike.position, bike.angle, bike.color);
+      _sprite(canvas, rect, p, bike.angle, bike.color, rider: true);
+      if (bike.wrong) {
+        // Balon tanda seru merah di atas motor yang salah jalur.
+        final double bx = p.dx - 5;
+        final double by = p.dy - 22;
+        rect(AppColors.black, bx - 1.5, by - 1.5, 13, 15);
+        rect(AppColors.bad, bx, by, 10, 12);
+        rect(const Color(0xFFFFD9D6), bx + 1, by + 1, 8, 1);
+        rect(Colors.white, bx + 4, by + 2.5, 2, 4.5);
+        rect(Colors.white, bx + 4, by + 8.5, 2, 2);
+        // Ekor balon kecil mengarah ke motor.
+        rect(AppColors.bad, p.dx - 1.5, by + 12, 3, 3);
+      }
     }
 
     _labels(canvas);
@@ -129,72 +137,96 @@ class _CampusPainter extends CustomPainter {
   }
 
   void _ground(void Function(Color, double, double, double, double) rect) {
-    rect(const Color(0xFFC6CDD8), 0, 0, 288, kCampusH);
+    rect(const Color(0xFFDCE2EA), 0, 0, 288, kCampusH);
+  }
 
-    // Rumput di pinggir kampus.
-    rect(const Color(0xFF6E9160), 0, 78, 12, 44);
-    rect(const Color(0xFF6E9160), 0, 158, 288, 50);
-    rect(const Color(0xFF7DA36C), 0, 158, 288, 3);
-    rect(const Color(0xFF6E9160), 66, 80, 12, 30);
+  void _grass(void Function(Color, double, double, double, double) rect) {
+    // Taman dan pepohonan di tepi kampus.
+    rect(const Color(0xFF6E9160), 0, 22, 8, 132);
+    rect(const Color(0xFF6E9160), 0, 156, 256, 24);
+    rect(const Color(0xFF7DA36C), 0, 156, 256, 2);
 
     const List<Offset> trees = <Offset>[
-      Offset(6, 88),
-      Offset(6, 112),
-      Offset(20, 168),
-      Offset(24, 196),
-      Offset(120, 180),
-      Offset(208, 186),
-      Offset(250, 170),
-      Offset(232, 190),
+      Offset(4, 60),
+      Offset(4, 96),
+      Offset(16, 164),
+      Offset(88, 168),
+      Offset(140, 170),
+      Offset(190, 168),
+      Offset(244, 164),
+      Offset(230, 174),
+      Offset(66, 174),
     ];
     for (final Offset t in trees) {
       rect(const Color(0xFF3D5A38), t.dx - 5, t.dy + 1, 10, 4);
       rect(const Color(0xFF4E7443), t.dx - 4, t.dy - 4, 8, 8);
       rect(const Color(0xFF63915A), t.dx - 3, t.dy - 5, 6, 5);
     }
-
-    // Halaman dalam kampus.
-    rect(const Color(0xFFD8DDE6), 64, 76, 190, 90);
   }
 
   void _roads(void Function(Color, double, double, double, double) rect) {
-    const Color road = Color(0xFF8C96A7);
-    const Color kerb = Color(0xFFA9B3C2);
+    const Color road = Color(0xFF98A5B8);
+    const Color kerb = Color(0xFFC6D0DD);
     const Color mark = Color(0xFFE9EDF4);
 
     // Jl. Alumni (atas).
-    rect(road, 0, 8, 288, 26);
-    rect(kerb, 0, 8, 288, 2);
-    rect(kerb, 0, 32, 288, 2);
+    rect(road, 0, 0, 288, 20);
+    rect(kerb, 0, 19, 288, 1);
     for (double x = 6; x < 284; x += 16) {
-      rect(mark, x, 20, 8, 2);
+      if (x > 92 && x < 186) continue;
+      rect(mark, x, 15, 8, 2);
     }
 
-    // Jl. Universitas (kanan).
-    rect(road, 256, 0, 32, kCampusH);
-    rect(kerb, 256, 0, 2, kCampusH);
-    for (double y = 6; y < kCampusH - 6; y += 16) {
+    // Jl. Universitas (kanan), menyambung ke Jl. Alumni.
+    rect(road, 258, 0, 30, kCampusH);
+    rect(kerb, 258, 20, 1, kCampusH - 20);
+    for (double y = 26; y < kCampusH - 6; y += 16) {
       rect(mark, 271, y, 2, 8);
     }
   }
 
+  void _corridor(void Function(Color, double, double, double, double) rect) {
+    // Jalan internal kampus: mulut gerbang bersama + lintasan memutar gedung.
+    const Color yardRoad = Color(0xFFAAB6C7);
+    const Color edge = Color(0xFFC9D3DF);
+
+    rect(yardRoad, 203, 94, 55, 15);
+    rect(edge, 203, 93, 55, 1);
+    rect(edge, 203, 109, 55, 1);
+
+    rect(yardRoad, 203, 22, 16, 87);
+    rect(yardRoad, 140, 63, 79, 13);
+    rect(yardRoad, 140, 25, 13, 51);
+    rect(yardRoad, 98, 21, 121, 15);
+
+    // Pembatas jalan internal supaya tetap terbaca sebagai jalan.
+    rect(edge, 203, 22, 1, 72);
+    rect(edge, 140, 63, 1, 13);
+    rect(edge, 140, 75, 66, 1);
+    rect(edge, 98, 21, 123, 1);
+  }
+
   void _field(void Function(Color, double, double, double, double) rect) {
-    // Lapangan futsal / jogging track di kiri.
-    rect(const Color(0xFF8FA86C), 78, 82, 70, 12);
-    rect(const Color(0xFF7C9A60), 78, 94, 70, 12);
-    rect(const Color(0xFFE9EDF4), 82, 84, 62, 1);
-    rect(const Color(0xFFE9EDF4), 82, 103, 62, 1);
-    rect(const Color(0xFFE9EDF4), 112, 84, 1, 20);
+    // Lapangan futsal Fasilkom di kiri atas.
+    rect(const Color(0xFF8FA86C), 10, 48, 62, 36);
+    rect(const Color(0xFF7C9A60), 13, 51, 56, 30);
+    rect(const Color(0xFFE9EDF4), 16, 54, 50, 1);
+    rect(const Color(0xFFE9EDF4), 16, 77, 50, 1);
+    rect(const Color(0xFFE9EDF4), 16, 54, 1, 24);
+    rect(const Color(0xFFE9EDF4), 65, 54, 1, 24);
+    rect(const Color(0xFFE9EDF4), 41, 54, 1, 24);
+    rect(const Color(0xFFE9EDF4), 30, 61, 22, 12);
   }
 
   void _lot(void Function(Color, double, double, double, double) rect) {
-    // Parkir di belakang gedung.
-    rect(const Color(0xFF7B8596), 196, 108, 52, 44);
-    rect(const Color(0xFF9AA5B6), 196, 108, 52, 1);
+    // Parkir di kiri dengan lambang P.
+    rect(const Color(0xFF7B8596), 86, 36, 50, 36);
+    rect(const Color(0xFF9AA5B6), 86, 36, 50, 1);
+    rect(const Color(0xFFE9EDF4), 86, 71, 50, 1);
     for (final Offset slot in kSlots) {
-      rect(const Color(0xFFE9EDF4), slot.dx - 10, slot.dy - 8, 1, 18);
-      rect(const Color(0xFFE9EDF4), slot.dx + 9, slot.dy - 8, 1, 18);
-      rect(const Color(0xFFE9EDF4), slot.dx - 10, slot.dy + 9, 20, 1);
+      rect(const Color(0xFFE9EDF4), slot.dx - 9, slot.dy - 7, 1, 15);
+      rect(const Color(0xFFE9EDF4), slot.dx + 8, slot.dy - 7, 1, 15);
+      rect(const Color(0xFFE9EDF4), slot.dx - 9, slot.dy + 7, 17, 1);
     }
   }
 
@@ -209,8 +241,8 @@ class _CampusPainter extends CustomPainter {
       rect(const Color(0xFF8F99A9), b.x, b.y, 1, b.h);
       rect(const Color(0xFF8F99A9), b.x + b.w - 1, b.y, 1, b.h);
       rect(const Color(0xFFD3D9E4), b.x + 3, b.y + 3, b.w - 6, b.h - 6);
-      for (double wx = b.x + 6; wx < b.x + b.w - 7; wx += 8) {
-        for (double wy = b.y + 7; wy < b.y + b.h - 6; wy += 9) {
+      for (double wx = b.x + 5; wx < b.x + b.w - 6; wx += 8) {
+        for (double wy = b.y + 5; wy < b.y + b.h - 5; wy += 8) {
           rect(const Color(0xFF9BA6B6), wx, wy, 3, 3);
         }
       }
@@ -225,11 +257,11 @@ class _CampusPainter extends CustomPainter {
   void _lane(Canvas canvas, List<Offset> points, Color color) {
     final Paint paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
+      ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..isAntiAlias = false
-      ..color = color.withValues(alpha: 0.92);
+      ..color = color.withValues(alpha: 0.96);
 
     final Path path = Path()..moveTo(points.first.dx, points.first.dy);
     for (final Offset p in points.skip(1)) {
@@ -240,28 +272,30 @@ class _CampusPainter extends CustomPainter {
     final double total = laneLength(points);
     final Paint arrow = Paint()
       ..isAntiAlias = false
-      ..color = const Color(0xFFF4F1DE);
-    for (double d = 12; d < total - 8; d += 26) {
+      ..color = const Color(0xFFF7F4E6);
+    for (double d = 10; d < total - 6; d += 24) {
       final Offset p = pointOnLane(points, d);
       final double a = angleOnLane(points, d);
       canvas.save();
       canvas.translate(p.dx, p.dy);
       canvas.rotate(a);
       final Path tri = Path()
-        ..moveTo(3, 0)
-        ..lineTo(-3, -3.2)
-        ..lineTo(-3, 3.2)
+        ..moveTo(2.4, 0)
+        ..lineTo(-2.4, -2.6)
+        ..lineTo(-2.4, 2.6)
         ..close();
       canvas.drawPath(tri, arrow);
       canvas.restore();
     }
   }
 
-  void _gates(void Function(Color, double, double, double, double) rect) {
-    // Dua palang gerbang di sisi depan kampus.
-    rect(kLaneIn, 108, 34, 8, 3);
-    rect(kLaneOut, 96, 34, 8, 3);
-    rect(const Color(0xFF9AA5B6), 92, 37, 28, 1);
+  void _gate(void Function(Color, double, double, double, double) rect) {
+    // Gerbang masuk/keluar bersama di mulut jalan dari Jl. Universitas.
+    rect(const Color(0xFF37404F), 251, 91, 2, 3);
+    rect(const Color(0xFF37404F), 251, 108, 2, 3);
+    rect(AppColors.accent, 251, 94, 2, 14);
+    rect(const Color(0xFF000000), 251, 97, 2, 2);
+    rect(const Color(0xFF000000), 251, 103, 2, 2);
   }
 
   void _sprite(
@@ -269,8 +303,9 @@ class _CampusPainter extends CustomPainter {
     void Function(Color, double, double, double, double) rect,
     Offset position,
     double angle,
-    Color color,
-  ) {
+    Color color, {
+    bool rider = false,
+  }) {
     canvas.save();
     canvas.translate(position.dx, position.dy);
     canvas.rotate(angle + math.pi / 2);
@@ -282,27 +317,56 @@ class _CampusPainter extends CustomPainter {
     rect(const Color(0x66FFFFFF), -3, -4, 1, 5);
     rect(const Color(0xFFFFE9A8), -1, -7, 3, 2);
     rect(const Color(0xFFE33333), -1, 7, 2, 2);
+    if (rider) {
+      // Pengendara yang membawa motor.
+      rect(const Color(0xFFE8B48A), -3, -3, 1, 2);
+      rect(const Color(0xFFE8B48A), 2, -3, 1, 2);
+      rect(const Color(0xFF3F8FE8), -2, -2, 4, 4);
+      rect(const Color(0xFFE8B48A), -1, -4, 2, 2);
+      rect(const Color(0xFF15161E), -2, -6, 4, 2);
+      rect(const Color(0xFFFFCC33), -2, -6, 4, 1);
+    }
     canvas.restore();
   }
 
   void _labels(Canvas canvas) {
-    _label(canvas, 'JL. ALUMNI', 112, 21, 7, const Color(0xFF37404F));
-    _label(canvas, 'JL. UNIVERSITAS', 278, 96, 6.5, const Color(0xFF37404F),
+    _label(canvas, 'JL. ALUMNI', 144, 12, 7.5, const Color(0xFF37404F),
+        center: true);
+    _label(canvas, 'JL. UNIVERSITAS', 283, 86, 6.5, const Color(0xFF37404F),
         vertical: true);
-    _label(canvas, 'KELUAR', 62, 34, 6, kLaneOut);
-    _label(canvas, 'MASUK', 68, 46, 6, kLaneIn);
-    _label(canvas, 'P', 238, 108, 7, const Color(0xFFE9EDF4));
-    _label(canvas, 'LAPANGAN', 88, 90, 5.6, const Color(0xFF2F4030));
+    _label(canvas, 'GERBANG', 235, 119, 5.4, const Color(0xFF37404F),
+        center: true);
+
+    // Lambang P parkir yang jelas di sebelah kiri.
+    final Paint pPaint = Paint()..isAntiAlias = false;
+    pPaint.color = const Color(0xFF000000);
+    canvas.drawRect(const Rect.fromLTWH(71.5, 38.5, 13, 13), pPaint);
+    pPaint.color = const Color(0xFF2F6FED);
+    canvas.drawRect(const Rect.fromLTWH(73, 40, 10, 10), pPaint);
+    _label(canvas, 'P', 78, 48.5, 11, Colors.white, center: true);
+    _label(canvas, 'PARKIR', 111, 80, 5.2, const Color(0xFF37404F),
+        center: true);
+
+    _label(canvas, 'LAPANGAN', 41, 81, 4.8, const Color(0xFF2F4030),
+        center: true, bold: true);
+    _label(canvas, 'FUTSAL', 41, 86, 4.8, const Color(0xFF2F4030),
+        center: true, bold: true);
+
     for (final _Building b in _buildings) {
-      if (b.w < 40) continue;
-      _label(
-        canvas,
-        b.label,
-        b.x + 5,
-        b.y + b.h - 9,
-        5.4,
-        const Color(0xFF5C6573),
-      );
+      final List<String> lines = b.label.split('\n');
+      final double lineH = 5.8;
+      final double baseY = b.y + b.h - 4 - (lines.length - 1) * lineH;
+      for (int i = 0; i < lines.length; i++) {
+        _label(
+          canvas,
+          lines[i],
+          b.x + 4,
+          baseY + i * lineH,
+          b.h < 16 ? 4.6 : 5.2,
+          const Color(0xFF5C6573),
+          bold: true,
+        );
+      }
     }
   }
 
@@ -314,6 +378,8 @@ class _CampusPainter extends CustomPainter {
     double size,
     Color color, {
     bool vertical = false,
+    bool center = false,
+    bool bold = false,
   }) {
     final TextPainter painter = TextPainter(
       text: TextSpan(
@@ -323,8 +389,8 @@ class _CampusPainter extends CustomPainter {
           fontSize: size,
           height: 1,
           color: color,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
+          fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+          letterSpacing: 0.2,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -332,7 +398,8 @@ class _CampusPainter extends CustomPainter {
     canvas.save();
     canvas.translate(x, y);
     if (vertical) canvas.rotate(math.pi / 2);
-    painter.paint(canvas, Offset.zero);
+    final Offset origin = center ? Offset(-painter.width / 2, -size * 0.78) : Offset.zero;
+    painter.paint(canvas, origin);
     canvas.restore();
   }
 

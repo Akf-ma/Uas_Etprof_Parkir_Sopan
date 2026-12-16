@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../audio_service.dart';
 import '../models/mock_data.dart';
 import '../theme.dart';
 import '../widgets/parking_lot_canvas.dart';
@@ -37,21 +38,23 @@ class _GameScreenState extends State<GameScreen> {
   bool _ended = false;
   String _message = '';
 
-  double get _timeLimit => widget.day.bikes * widget.day.gap + 14;
+  double get _timeLimit => widget.day.timeLimit;
 
   @override
   void initState() {
     super.initState();
     _timeLeft = _timeLimit;
     _spawnClock = widget.day.gap - 1.2;
-    _message = '${widget.day.title}: motor datang sendiri. '
-        'Rapikan yang bertanda !';
+    _message = '${widget.day.title} (${widget.day.scene}): motor datang '
+        'sendiri. Rapikan yang bertanda !';
+    GameAudio.instance.playMusic(GameAudio.warungMusic);
     _ticker = Timer.periodic(const Duration(milliseconds: 100), _tick);
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
+    GameAudio.instance.stopMusic();
     super.dispose();
   }
 
@@ -145,12 +148,14 @@ class _GameScreenState extends State<GameScreen> {
       }
 
       for (final MockBike bike in _bikes) {
+        if (bike.talk > 0) bike.talk = math.max(0, bike.talk - _dt);
         final int? target = bike.driveToY;
         if (target == null) continue;
         bike.y -= 1;
         if (bike.y <= target) {
           bike.y = target;
           bike.driveToY = null;
+          _onArrive(bike);
         }
       }
 
@@ -164,6 +169,15 @@ class _GameScreenState extends State<GameScreen> {
     });
 
     _checkEnd();
+  }
+
+  void _onArrive(MockBike bike) {
+    if (LotRules.isLegal(bike.x, bike.y, bike.vertical)) return;
+    final String quote =
+        kBadParkingQuotes[_rnd.nextInt(kBadParkingQuotes.length)];
+    bike.talk = 3.2;
+    _message = '"$quote"\nMotor ${bike.name} parkir asal, ketuk motornya.';
+    GameAudio.instance.sfx(GameAudio.sfxWrong);
   }
 
   void _checkEnd() {
@@ -187,6 +201,8 @@ class _GameScreenState extends State<GameScreen> {
     if (_ended || !mounted) return;
     _ended = true;
     _ticker?.cancel();
+    GameAudio.instance.sfx(win ? GameAudio.sfxWin : GameAudio.sfxLose);
+    GameAudio.instance.stopMusic();
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (BuildContext context) => ResultScreen(
@@ -201,6 +217,7 @@ class _GameScreenState extends State<GameScreen> {
 
   void _select(MockBike? bike) {
     if (bike == null) return;
+    GameAudio.instance.sfx(GameAudio.sfxTap);
     setState(() {
       _selected = bike;
       if (bike.driving) {
@@ -218,8 +235,10 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       if (nowLegal && !wasLegal) {
         _fixed++;
+        bike.talk = 0;
         _mood = math.min(100, _mood + 4);
         _message = 'Mantap! Motor ${bike.name} sudah rapi.';
+        GameAudio.instance.sfx(GameAudio.sfxFix);
       } else {
         _message = nowLegal
             ? 'Motor ${bike.name} sudah rapi.'
@@ -331,6 +350,7 @@ class _GameScreenState extends State<GameScreen> {
                     bikes: _bikes,
                     selectedId: _selected?.id,
                     onSelect: _select,
+                    dayIndex: widget.day.index,
                   ),
                 ),
               ),
@@ -362,9 +382,9 @@ class _GameScreenState extends State<GameScreen> {
         ),
         const SizedBox(width: 6),
         PixelChip(
-          label: widget.day.title.toUpperCase(),
-          color: AppColors.accent,
-          textColor: AppColors.ink,
+          label: '${widget.day.title.toUpperCase()} · ${widget.day.scene}',
+          color: widget.day.color,
+          textColor: widget.day.index == 2 ? Colors.white : AppColors.ink,
           fontSize: 11,
         ),
         const Spacer(),
